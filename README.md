@@ -4,8 +4,8 @@ Open `index.html` in Chrome (double-click works; no server or internet needed). 
 
 | Key | Action |
 |---|---|
-| → / Space / PageDown / click | Next build or slide (clicker friendly) |
-| ← / PageUp / right-click | Previous slide |
+| → / Space / PageDown / click / scroll down | Next build or slide (clicker friendly) |
+| ← / PageUp / right-click / scroll up | Previous slide |
 | 1–5 | Jump to slide |
 | F | Fullscreen |
 | M | Toggle sound (split-flap clicks, seatbelt chime, whoosh). Off by default |

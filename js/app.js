@@ -218,15 +218,17 @@
       for (const s of spikes) {
         const sx = s.x - off + 8; if (sx < -200 || sx > W + 50) continue;
         if (!s.fired && sx < W * 0.92) { s.fired = true; seatbelt(beltEl); cardEl.classList.remove('shake'); void cardEl.offsetWidth; cardEl.classList.add('shake'); }
-        if (!s.fired) continue;
+        if (!s.fired || sx < 0) continue;
         const py = Y(f(s.x + 8)) - 12, tw = ctx.measureText(s.label).width + 22;
-        let lx = Math.min(W - tw - 4, Math.max(4, sx - tw / 2));
+        const lx = Math.min(W - tw - 4, sx - tw / 2);
         const ly = Math.max(4, py - 30);
+        ctx.globalAlpha = Math.min(1, sx / 70);
         ctx.strokeStyle = 'rgba(255,181,71,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx, py); ctx.lineTo(sx, ly + 26); ctx.stroke();
         ctx.fillStyle = 'rgba(28,18,0,.85)'; ctx.strokeStyle = '#ffb547';
         roundRect(lx, ly, tw, 26, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#ffd27a'; ctx.fillText(s.label, lx + 11, ly + 13.5);
         ctx.beginPath(); ctx.arc(sx, py + 12, 4, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.globalAlpha = 1;
       }
     }
     function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -415,7 +417,7 @@
 
   /* ---------------- transition FX ---------------- */
   const transit = $('#transit'), clouds = [];
-  for (let i = 0; i < 16; i++) { const c = document.createElement('div'); c.className = 'cloud'; transit.appendChild(c); clouds.push(c); }
+  for (let i = 0; i < 9; i++) { const c = document.createElement('div'); c.className = 'cloud'; transit.appendChild(c); clouds.push(c); }
   const tplane = document.createElementNS(NS, 'svg'); tplane.setAttribute('class', 'tplane'); tplane.innerHTML = '<use href="#i-plane"/>'; transit.appendChild(tplane);
   const trail = document.createElement('div'); trail.className = 'trail'; transit.appendChild(trail);
   function transitFX(dir) {
@@ -423,19 +425,20 @@
     clouds.forEach((c, i) => {
       const sz = (0.35 + Math.random() * 0.5) * Math.max(W, H);
       gsap.set(c, { width: sz, height: sz * 0.62, left: Math.random() * W - sz / 2, top: Math.random() * H - sz * 0.31, x: 0, scale: 0.5, opacity: 0 });
-      gsap.timeline({ delay: i * 0.018 })
-        .to(c, { opacity: 0.92, scale: 1.25, x: -dir * 160, duration: 0.5, ease: 'power2.in' })
-        .to(c, { opacity: 0, scale: 1.9, x: -dir * 520, duration: 0.85, ease: 'power2.out' });
+      gsap.timeline({ delay: i * 0.05 })
+        .to(c, { opacity: 0.55, scale: 1.2, x: -dir * 220, duration: 0.8, ease: 'sine.inOut' })
+        .to(c, { opacity: 0, scale: 1.6, x: -dir * 600, duration: 1.0, ease: 'sine.inOut' });
     });
     const sx = dir > 0 ? -320 : W + 320, ex = dir > 0 ? W + 320 : -320, sy = H * 0.78, ey = H * 0.18;
     const ang = Math.atan2(ey - sy, ex - sx), deg = ang * 180 / Math.PI, dist = Math.hypot(ex - sx, ey - sy);
     gsap.set(tplane, { x: sx - 130, y: sy - 130, rotation: deg + 90, opacity: 1, scale: 0.7 });
-    gsap.set(trail, { x: sx, y: sy, rotation: deg, width: 0, opacity: 0.85 });
+    gsap.set(trail, { x: sx, y: sy, rotation: deg, width: 0 });
     const o = { p: 0 };
-    gsap.to(o, { p: 1, duration: 1.25, ease: 'power2.inOut', onUpdate: () => {
-      gsap.set(tplane, { x: sx + (ex - sx) * o.p - 130, y: sy + (ey - sy) * o.p - 130, scale: 0.7 + Math.sin(o.p * Math.PI) * 0.5 });
+    gsap.to(o, { p: 1, duration: 1.6, ease: 'sine.inOut', onUpdate: () => {
+      gsap.set(tplane, { x: sx + (ex - sx) * o.p - 130, y: sy + (ey - sy) * o.p - 130, scale: 0.7 + Math.sin(o.p * Math.PI) * 0.4 });
       gsap.set(trail, { width: dist * o.p * 0.98 });
-    }, onComplete: () => { gsap.to(trail, { opacity: 0, duration: 0.6 }); gsap.set(tplane, { opacity: 0 }); } });
+    }, onComplete: () => { gsap.to(trail, { opacity: 0, duration: 0.8, ease: 'sine.out' }); gsap.set(tplane, { opacity: 0 }); } });
+    gsap.fromTo(trail, { opacity: 0 }, { opacity: 0.6, duration: 0.4, ease: 'sine.out' });
     Snd.whoosh();
   }
 
@@ -464,13 +467,13 @@
     Globe.to(G[i], 2.0); Globe.rush(dir);
     transitFX(dir);
     const tl = gsap.timeline({ onComplete: () => { busy = false; } });
-    if (from) tl.to(from, { z: 320, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0);
+    if (from) tl.to(from, { z: 180 * dir, opacity: 0, duration: 0.8, ease: 'sine.inOut' }, 0);
     tl.add(() => {
       if (from) { from.classList.remove('active'); SLIDES[prev].leave(); gsap.set(from, { clearProps: 'all' }); }
       cur = i; to.classList.add('active'); enterSlide(i, full);
       try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
-    }, from ? 0.52 : 0);
-    tl.fromTo(to, { z: -520, opacity: 0 }, { z: 0, opacity: 1, duration: 0.95, ease: 'power3.out', clearProps: 'transform' }, from ? 0.52 : 0);
+    }, from ? 0.8 : 0);
+    tl.fromTo(to, { z: -260 * dir, opacity: 0 }, { z: 0, opacity: 1, duration: 1.0, ease: 'sine.out', clearProps: 'transform' }, from ? 0.8 : 0);
   }
   function next() {
     if (busy) return;
@@ -491,6 +494,16 @@
   });
   addEventListener('click', e => { if (e.button === 0) next(); });
   addEventListener('contextmenu', e => { e.preventDefault(); prev(); });
+  let wheelQuiet, wheelArmed = true, wheelAcc = 0;
+  addEventListener('wheel', e => {
+    e.preventDefault();
+    clearTimeout(wheelQuiet); wheelQuiet = setTimeout(() => { wheelArmed = true; wheelAcc = 0; }, 260);
+    if (!wheelArmed) return;
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) < 40) return;
+    wheelArmed = false;
+    wheelAcc < 0 ? prev() : next();
+  }, { passive: false });
   let tx0 = null;
   addEventListener('touchstart', e => tx0 = e.touches[0].clientX, { passive: true });
   addEventListener('touchend', e => { if (tx0 == null) return; const dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 50) (dx < 0 ? next : prev)(); tx0 = null; });

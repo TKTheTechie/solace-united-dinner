@@ -250,10 +250,8 @@
   window.Globe = {
     to(cfg, dur) { gsap.to(S, Object.assign({ duration: dur == null ? 1.8 : dur, ease: 'power3.inOut', overwrite: 'auto' }, cfg)); },
     rush(dir) {
-      gsap.timeline().to(camera.position, { z: CAMZ - 260 * (dir || 1), duration: 0.6, ease: 'power2.in' })
-        .to(camera.position, { z: CAMZ, duration: 1.1, ease: 'power3.out' });
-      gsap.timeline().to(camera, { fov: FOV + 14, duration: 0.6, ease: 'power2.in', onUpdate: () => camera.updateProjectionMatrix() })
-        .to(camera, { fov: FOV, duration: 1.1, ease: 'power3.out', onUpdate: () => camera.updateProjectionMatrix() });
+      gsap.timeline().to(camera.position, { z: CAMZ - 120 * (dir || 1), duration: 0.9, ease: 'sine.inOut' })
+        .to(camera.position, { z: CAMZ, duration: 1.2, ease: 'sine.inOut' });
     },
     pulse() { pulseT = 0.6; },
     state: S

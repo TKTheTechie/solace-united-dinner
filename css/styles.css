@@ -93,11 +93,11 @@ body{background:radial-gradient(120% 90% at 50% 0%,#0b1c4d 0%,#050b22 45%,#02040
 
 /* ---------- transition layer ---------- */
 #transit{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
-#transit .cloud{position:absolute;border-radius:50%;opacity:0;filter:blur(28px);
-  background:radial-gradient(circle at 40% 40%,rgba(255,255,255,.98),rgba(220,232,255,.85) 40%,rgba(180,200,240,0) 70%)}
-#transit .tplane{position:absolute;left:0;top:0;width:260px;height:260px;fill:#fff;opacity:0;filter:drop-shadow(0 20px 30px rgba(0,0,0,.4))}
+#transit .cloud{position:absolute;border-radius:50%;opacity:0;filter:blur(40px);
+  background:radial-gradient(circle at 50% 50%,rgba(150,180,235,.32),rgba(90,120,190,.18) 45%,rgba(60,90,160,0) 72%)}
+#transit .tplane{position:absolute;left:0;top:0;width:260px;height:260px;fill:#e9f0ff;opacity:0;filter:drop-shadow(0 20px 30px rgba(0,0,0,.4))}
 #transit .trail{position:absolute;height:6px;left:0;top:0;transform-origin:0 50%;opacity:0;border-radius:6px;
-  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9));filter:blur(1px)}
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(220,232,255,.7));filter:blur(2px)}
 
 /* ============ SLIDE 1 ============ */
 #s1 .left{position:absolute;left:120px;top:128px;width:1020px}
